@@ -8,6 +8,10 @@ on:
         required: true
         default: redesign/portfolio-v2
         type: string
+      docs_ref:
+        description: Optional EvilWeasel/docs commit SHA or branch to include
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -34,6 +38,27 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm run build
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.docs_ref != ''
+        with:
+          repository: EvilWeasel/docs
+          ref: ${{ inputs.docs_ref }}
+          path: docs-source
+          persist-credentials: false
+      - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
+        if: inputs.docs_ref != ''
+        with:
+          package_json_file: docs-source/package.json
+      - name: Build Docs under the preview path
+        if: inputs.docs_ref != ''
+        working-directory: docs-source
+        env:
+          DOCS_PREVIEW: '1'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          mv dist ../dist/docs
+          git rev-parse HEAD > ../dist/docs/revision.txt
       - name: Record the reviewed revision
         run: |
           revision="$(git rev-parse HEAD)"
