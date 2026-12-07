@@ -57,7 +57,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm build
-          mv dist ../dist/docs
+          mv dist-preview ../dist/docs
           git rev-parse HEAD > ../dist/docs/revision.txt
       - name: Record the reviewed revision
         run: |
